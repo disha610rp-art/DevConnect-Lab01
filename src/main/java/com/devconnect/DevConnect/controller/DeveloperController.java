@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
@@ -24,22 +25,39 @@ public class DeveloperController {
     }
 
     @GetMapping
-    public List<Developer> getDevelopers() {
-        return developerService.getAllDevelopers();
+    public ResponseEntity<List<Developer>> getDevelopers() {
+        List<Developer> allDevelopers = developerService.getAllDevelopers();
+
+        if(allDevelopers == null || allDevelopers.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.ok(allDevelopers);
     }
 
     @GetMapping("/{id}")
-    public Developer getDeveloper(@PathVariable Long id) {
-        return developerService.getDeveloperById(id);
+    public ResponseEntity<Developer> getDeveloperById(@PathVariable Long id) {
+        Optional<Developer> developer = developerService.getDeveloperById(id);
+
+        if(developer.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.ok(developer.get());
     }
 
     @GetMapping("/search")
-    public List<Developer> getDeveloperBySkill(
+    public ResponseEntity<List<Developer>> getDeveloperBySkill(
             @RequestParam String skill,
             @RequestParam(required = false) String name,
             @RequestParam(defaultValue = "10") int count) {
 
-        return developerService.getDevelopersBySkill(skill);
+        List<Developer> developers = developerService.getDevelopersBySkill(skill);
+        if(developers == null || developers.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.ok(developers);
     }
 
     @PostMapping
