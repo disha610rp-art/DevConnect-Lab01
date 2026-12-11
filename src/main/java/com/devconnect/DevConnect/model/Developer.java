@@ -70,6 +70,9 @@ public class Developer {
     @JsonIgnore
     private List<Project> projectsOwned;
 
+    @Column(name = "years_of_experience")
+    private Double yearsOfExperience;
+
     @PrePersist
     protected void onCreate() {
         this.createdAt = LocalDateTime.now();
@@ -188,5 +191,17 @@ public class Developer {
 
     public void setProjectsOwned(List<Project> projectsOwned) {
         this.projectsOwned = projectsOwned;
+    }
+
+    public Double getYearsOfExperience() {
+        return yearsOfExperience;
+    }
+
+    public void setYearsOfExperience(Double yearsOfExperience) {
+        this.yearsOfExperience = yearsOfExperience;
+    }
+
+    public int getActiveProjectCount() {
+        return projectsOwned.size();
     }
 }

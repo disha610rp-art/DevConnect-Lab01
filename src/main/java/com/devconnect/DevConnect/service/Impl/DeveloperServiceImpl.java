@@ -1,7 +1,7 @@
 package com.devconnect.DevConnect.service.Impl;
 
 import com.devconnect.DevConnect.dto.developer.CreateDeveloperRequestDTO;
-import com.devconnect.DevConnect.dto.developer.DeveloperResponse;
+import com.devconnect.DevConnect.dto.developer.DeveloperResponseDTO;
 import com.devconnect.DevConnect.model.Developer;
 import com.devconnect.DevConnect.repository.DeveloperRepository;
 import com.devconnect.DevConnect.service.DeveloperService;
@@ -37,17 +37,28 @@ public class DeveloperServiceImpl implements DeveloperService {
     }
 
     @Override
-    public DeveloperResponse createDeveloper(
+    public DeveloperResponseDTO createDeveloper(
             CreateDeveloperRequestDTO createDeveloperRequestDTO
     ) {
 
-        if(developerRepository.existsByEmailOrPhoneNumber(newDeveloper.getEmail(),
-                newDeveloper.getPhoneNumber())) {
+        if(developerRepository.existsByEmailOrPhoneNumber(
+                createDeveloperRequestDTO.getEmail(), createDeveloperRequestDTO.getPhoneNumber())) {
             return null;
         }
 
+        Developer newDeveloper = new Developer();
+        newDeveloper.setName(createDeveloperRequestDTO.getName());
+        newDeveloper.setEmail(createDeveloperRequestDTO.getEmail());
+        newDeveloper.setPhoneNumber(createDeveloperRequestDTO.getPhoneNumber());
+        newDeveloper.setBio(createDeveloperRequestDTO.getBio());
+        newDeveloper.setLinkedInURL(createDeveloperRequestDTO.getLinkedInUrl());
+        newDeveloper.setGitHubURL(createDeveloperRequestDTO.getGithubUrl());
 
-        return developerRepository.save(newDeveloper);
+
+
+        Developer savedDeveloper = developerRepository.save(newDeveloper);
+
+        return DeveloperResponseDTO.from(savedDeveloper);
     }
 
 }
