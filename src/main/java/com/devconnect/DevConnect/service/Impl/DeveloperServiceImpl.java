@@ -1,16 +1,14 @@
 package com.devconnect.DevConnect.service.Impl;
 
+import com.devconnect.DevConnect.dto.developer.CreateDeveloperRequestDTO;
+import com.devconnect.DevConnect.dto.developer.DeveloperResponse;
 import com.devconnect.DevConnect.model.Developer;
 import com.devconnect.DevConnect.repository.DeveloperRepository;
 import com.devconnect.DevConnect.service.DeveloperService;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicLong;
 
 @Service
 public class DeveloperServiceImpl implements DeveloperService {
@@ -39,18 +37,15 @@ public class DeveloperServiceImpl implements DeveloperService {
     }
 
     @Override
-    public Developer createDeveloper(Developer newDeveloper) {
+    public DeveloperResponse createDeveloper(
+            CreateDeveloperRequestDTO createDeveloperRequestDTO
+    ) {
 
         if(developerRepository.existsByEmailOrPhoneNumber(newDeveloper.getEmail(),
                 newDeveloper.getPhoneNumber())) {
             return null;
         }
 
-        newDeveloper.addSkill("React");
-        newDeveloper.addSkill("Java");
-        newDeveloper.addSkill("JavaScript");
-        newDeveloper.addSkill("Python");
-        newDeveloper.addSkill("Numpy");
 
         return developerRepository.save(newDeveloper);
     }
