@@ -15,7 +15,7 @@ public interface DeveloperService {
     public List<Developer> getAllDevelopers();
 
 
-    public Optional<Developer> getDeveloperById(Long developerId);
+    public DeveloperResponseDTO getDeveloperById(Long developerId);
 
     public List<Developer> getDevelopersBySkill(String skill);
 
