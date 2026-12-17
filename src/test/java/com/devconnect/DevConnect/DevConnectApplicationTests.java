@@ -69,7 +69,7 @@ class DevConnectApplicationTests {
         long second = skills.save(new Skill(name, "Framework")).getId();
         String email = email();
         String phone = phone();
-        String body = PROFILE.formatted(email, phone, "[" + first + "," + second + "," + first + "]");
+        String body = PROFILE.formatted(email, phone, "[" + second + "," + first + "," + second + "]");
         JsonNode created = request(post(DEVELOPERS).content(body), 201);
         assertThat(created.propertyNames()).containsExactlyInAnyOrder("id", "name", "email", "phoneNumber",
                 "bio", "skills", "githubUrl", "linkedInUrl", "yearsOfExperience", "activeProjectCount",
@@ -77,7 +77,8 @@ class DevConnectApplicationTests {
         assertThat(created.get("skills").size()).isEqualTo(2);
         assertThat(created.at("/skills/0").propertyNames()).containsExactlyInAnyOrder("id", "name", "category");
         String path = DEVELOPERS + "/" + created.get("id");
-        assertThat(request(get(path), 200).get("createdAt")).isEqualTo(created.get("createdAt"));
+        assertThat(created.at("/skills/0/id").asLong()).isEqualTo(first);
+        assertThat(request(get(path), 200)).isEqualTo(created);
         assertThat(request(get(DEVELOPERS), 200).findValues("email")).contains(created.get("email"));
         JsonNode matches = request(get(DEVELOPERS + "/search").param("skill", name.toLowerCase()), 200);
         assertThat(matches.size()).isOne();
@@ -105,20 +106,24 @@ class DevConnectApplicationTests {
         long nextOwner = createOwner();
         String name = "Skill-" + UUID.randomUUID();
         long skill = skills.save(new Skill(name, "Language")).getId();
+        long framework = skills.save(new Skill(name, "Framework")).getId();
         String body = """
                 {"projectTitle":"Notes","description":"Original","ownerId":%d,
-                 "githubUrl":"https://example.org/notes","techStackSkillIds":[%d,%d]}
-                """.formatted(owner, skill, skill);
+                 "githubUrl":"https://example.org/notes","techStackSkillIds":[%d,%d,%d]}
+                """.formatted(owner, framework, skill, framework);
         JsonNode created = request(post(PROJECTS).content(body), 201);
         assertThat(created.propertyNames()).containsExactlyInAnyOrder("projectId", "projectTitle", "description",
                 "owner", "techStack", "githubUrl", "createdAt");
         assertThat(created.get("owner").propertyNames()).containsExactlyInAnyOrder("id", "name");
-        assertThat(created.get("techStack").size()).isOne();
+        assertThat(created.get("techStack").size()).isEqualTo(2);
+        assertThat(created.at("/techStack/0/id").asLong()).isEqualTo(skill);
         assertThat(created.at("/techStack/0").propertyNames()).containsExactlyInAnyOrder("id", "name", "category");
         String path = PROJECTS + "/" + created.get("projectId");
         assertThat(request(get(path), 200)).isEqualTo(created);
         assertThat(request(get(PROJECTS), 200).findValues("projectId")).contains(created.get("projectId"));
-        assertThat(request(get(PROJECTS + "/search").param("skill", name.toUpperCase()), 200).get(0)).isEqualTo(created);
+        JsonNode matches = request(get(PROJECTS + "/search").param("skill", name.toUpperCase()), 200);
+        assertThat(matches.size()).isOne();
+        assertThat(matches.get(0)).isEqualTo(created);
         assertThat(request(get(PROJECTS + "/search?skill=absent-" + name), 200).size()).isZero();
         assertThat(request(get(PROJECTS + "/developers/" + owner), 200).get(0)).isEqualTo(created);
         assertThat(request(get(DEVELOPERS + "/" + owner), 200).get("activeProjectCount").asInt()).isOne();
@@ -132,8 +137,8 @@ class DevConnectApplicationTests {
         assertThat(replaced.get("techStack").size()).isZero();
         assertThat(request(get(PROJECTS + "/developers/" + owner), 200).size()).isZero();
         request(patch(path).content("""
-                {"projectTitle":"Updated","description":null,"techStackSkillIds":[%d]}
-                """.formatted(skill)), 200);
+                {"projectTitle":"Updated","description":null,"techStackSkillIds":[%d,%d]}
+                """.formatted(framework, skill)), 200);
         JsonNode after = request(get(path), 200);
         assertThat(after.get("projectTitle").asString()).isEqualTo("Updated");
         assertThat(after.get("description").asString()).isEqualTo("Revised");

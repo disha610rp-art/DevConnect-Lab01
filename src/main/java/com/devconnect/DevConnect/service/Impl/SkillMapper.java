@@ -7,6 +7,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.function.Function;
@@ -37,7 +38,7 @@ class SkillMapper {
     }
 
     List<SkillSummary> summaries(List<Skill> skills) {
-        return skills.stream().map(skill -> {
+        return skills.stream().sorted(Comparator.comparing(Skill::getId)).map(skill -> {
             SkillSummary summary = new SkillSummary();
             summary.setId(skill.getId());
             summary.setName(skill.getName());

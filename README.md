@@ -97,7 +97,7 @@ Use the returned developer `id` as `ownerId` in `POST /projects`.
 
 A request to `PATCH /projects/{id}` with `{"projectTitle":"Compiler Notes v2","description":null}` changes only the title. The description, owner and tech stack remain unchanged.
 
-Developer responses include `skills` and the number of owned projects in `activeProjectCount`. Project responses include `techStack` and an `owner` summary with only `id` and `name`. Each skill summary contains `id`, `name` and `category`. Lists use the same response DTOs as individual lookups. Memberships and nested project collections are excluded.
+Developer responses include `skills` and the number of owned projects in `activeProjectCount`. Project responses include `techStack` and an `owner` summary with only `id` and `name`. Skills in both responses are sorted by ID. Each skill summary contains `id`, `name` and `category`. Lists use the same response DTOs as individual lookups. Memberships and nested project collections are excluded.
 
 | Status | When it applies |
 | --- | --- |
