@@ -1,0 +1,145 @@
+{
+  "info": {
+    "name": "DevConnect Group A Lab 01",
+    "description": "Developer and Project API checks for Group A. Create skills in PostgreSQL before the requests that send skill ids. Collection variables are filled by the create-developer and create-project tests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {"key": "baseUrl", "value": "http://localhost:8080"},
+    {"key": "developerId", "value": ""},
+    {"key": "otherDeveloperId", "value": ""},
+    {"key": "projectId", "value": ""},
+    {"key": "javaSkillId", "value": "1"},
+    {"key": "springSkillId", "value": "2"}
+  ],
+  "item": [
+    {
+      "name": "Developers",
+      "item": [
+        {
+          "name": "Create developer",
+          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["const body = pm.response.json();", "pm.collectionVariables.set('developerId', body.id);", "pm.test('201', () => pm.response.to.have.status(201));"]}}],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": "{{baseUrl}}/api/v1/developers",
+            "body": {"mode": "raw", "raw": "{\n  \"name\": \"Example Developer\",\n  \"email\": \"developer@example.com\",\n  \"phoneNumber\": \"+919800000001\",\n  \"bio\": \"Writes compilers\",\n  \"yearsOfExperience\": 4.5,\n  \"githubUrl\": \"https://example.com/profile\",\n  \"linkedInUrl\": \"https://example.com/network\",\n  \"skillIds\": [{{javaSkillId}}, {{springSkillId}}]\n}"}
+          }
+        },
+        {
+          "name": "Get developer",
+          "request": {"method": "GET", "url": "{{baseUrl}}/api/v1/developers/{{developerId}}"}
+        },
+        {
+          "name": "List developers",
+          "request": {"method": "GET", "url": "{{baseUrl}}/api/v1/developers"}
+        },
+        {
+          "name": "Replace developer",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": "{{baseUrl}}/api/v1/developers/{{developerId}}",
+            "body": {"mode": "raw", "raw": "{\n  \"name\": \"Example Developer\",\n  \"email\": \"developer@example.com\",\n  \"phoneNumber\": \"+919800000001\",\n  \"bio\": \"Writes compilers and notes\",\n  \"yearsOfExperience\": 5,\n  \"skillIds\": [{{javaSkillId}}]\n}"}
+          }
+        },
+        {
+          "name": "Patch developer",
+          "request": {
+            "method": "PATCH",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": "{{baseUrl}}/api/v1/developers/{{developerId}}",
+            "body": {"mode": "raw", "raw": "{\n  \"bio\": null,\n  \"yearsOfExperience\": 6\n}"}
+          }
+        },
+        {
+          "name": "Search developers by skill",
+          "request": {"method": "GET", "url": "{{baseUrl}}/api/v1/developers/search?skill=java"}
+        },
+        {
+          "name": "Search developers with no match",
+          "request": {"method": "GET", "url": "{{baseUrl}}/api/v1/developers/search?skill=cobol"}
+        },
+        {
+          "name": "Unknown developer",
+          "request": {"method": "GET", "url": "{{baseUrl}}/api/v1/developers/999999"}
+        },
+        {
+          "name": "Duplicate email",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": "{{baseUrl}}/api/v1/developers",
+            "body": {"mode": "raw", "raw": "{\n  \"name\": \"Duplicate Profile\",\n  \"email\": \"developer@example.com\",\n  \"phoneNumber\": \"+919800000099\",\n  \"bio\": \"Duplicate email\",\n  \"yearsOfExperience\": 2\n}"}
+          }
+        }
+      ]
+    },
+    {
+      "name": "Projects",
+      "item": [
+        {
+          "name": "Create project",
+          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["const body = pm.response.json();", "pm.collectionVariables.set('projectId', body.projectId);", "pm.test('201', () => pm.response.to.have.status(201));"]}}],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": "{{baseUrl}}/api/v1/projects",
+            "body": {"mode": "raw", "raw": "{\n  \"projectTitle\": \"Compiler Notes\",\n  \"description\": \"A small notes app\",\n  \"ownerId\": {{developerId}},\n  \"githubUrl\": \"https://example.com/profile/notes\",\n  \"techStackSkillIds\": [{{javaSkillId}}]\n}"}
+          }
+        },
+        {
+          "name": "Get project",
+          "request": {"method": "GET", "url": "{{baseUrl}}/api/v1/projects/{{projectId}}"}
+        },
+        {
+          "name": "List projects",
+          "request": {"method": "GET", "url": "{{baseUrl}}/api/v1/projects"}
+        },
+        {
+          "name": "Replace project",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": "{{baseUrl}}/api/v1/projects/{{projectId}}",
+            "body": {"mode": "raw", "raw": "{\n  \"projectTitle\": \"Compiler Notes\",\n  \"description\": \"A longer notes app\",\n  \"ownerId\": {{developerId}},\n  \"techStackSkillIds\": [{{javaSkillId}}, {{springSkillId}}]\n}"}
+          }
+        },
+        {
+          "name": "Patch project",
+          "request": {
+            "method": "PATCH",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": "{{baseUrl}}/api/v1/projects/{{projectId}}",
+            "body": {"mode": "raw", "raw": "{\n  \"description\": null,\n  \"projectTitle\": \"Compiler Notes v2\"\n}"}
+          }
+        },
+        {
+          "name": "Search projects by skill",
+          "request": {"method": "GET", "url": "{{baseUrl}}/api/v1/projects/search?skill=JAVA"}
+        },
+        {
+          "name": "Search projects with no match",
+          "request": {"method": "GET", "url": "{{baseUrl}}/api/v1/projects/search?skill=cobol"}
+        },
+        {
+          "name": "Projects by developer",
+          "request": {"method": "GET", "url": "{{baseUrl}}/api/v1/projects/developers/{{developerId}}"}
+        },
+        {
+          "name": "Unknown project",
+          "request": {"method": "GET", "url": "{{baseUrl}}/api/v1/projects/999999"}
+        },
+        {
+          "name": "Unknown owner",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": "{{baseUrl}}/api/v1/projects",
+            "body": {"mode": "raw", "raw": "{\n  \"projectTitle\": \"Orphan\",\n  \"description\": \"No such owner\",\n  \"ownerId\": 999999\n}"}
+          }
+        }
+      ]
+    }
+  ]
+}
